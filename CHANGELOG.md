@@ -11,6 +11,12 @@ read and patched:
 
 ## [Unreleased]
 
+### Security
+
+- `UploadedFile.storeAs()` refuses a name that would put the file outside the folder it was given:
+  `../`, an absolute path, a drive letter or backslashes. A name taken from
+  `getClientOriginalName()` could otherwise write anywhere the app can.
+
 ## [0.0.3] - 2026-12-11
 
 ### Added
