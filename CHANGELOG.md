@@ -11,6 +11,10 @@ read and patched:
 
 ## [Unreleased]
 
+### Added
+
+- The package ships a `py.typed` marker, so type checkers read its type hints.
+
 ## [0.0.4] - 2026-12-22
 
 ### Security
