@@ -11,6 +11,8 @@ read and patched:
 
 ## [Unreleased]
 
+## [0.0.5] - 2026-12-22
+
 ### Fixed
 
 - `tzdata` is installed on Windows, where `zoneinfo` has no time zone database of its own, so the
