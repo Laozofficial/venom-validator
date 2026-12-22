@@ -11,6 +11,15 @@ read and patched:
 
 ## [Unreleased]
 
+### Fixed
+
+- `tzdata` is installed on Windows, where `zoneinfo` has no time zone database of its own, so the
+  `timezone` rule works there.
+
+### Added
+
+- The package ships a `py.typed` marker, so type checkers read its type hints.
+
 ## [0.0.4] - 2026-12-22
 
 ### Security
