@@ -11,6 +11,8 @@ read and patched:
 
 ## [Unreleased]
 
+## [0.0.4] - 2026-12-22
+
 ### Security
 
 - `UploadedFile.storeAs()` refuses a name that would put the file outside the folder it was given:
