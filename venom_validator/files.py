@@ -73,7 +73,7 @@ class UploadedFile:
         return f"{path.rstrip('/')}/{name}" if path else name
 
     def storeAs(this, folder: str | os.PathLike, name: str) -> str:
-        target = Path(folder) / name
+        target = insideFolder(folder, name)
         target.parent.mkdir(parents=True, exist_ok=True)
         if this.path is not None and not this._content:
             shutil.copyfile(this.path, target)
@@ -89,6 +89,20 @@ class UploadedFile:
 
     def __repr__(this) -> str:
         return f"UploadedFile({this.filename!r}, {this.getSize()} bytes, {this.getMimeType()})"
+
+
+def insideFolder(folder: str | os.PathLike, name: str) -> Path:
+    """folder/name, refused when the name would put the file anywhere else.
+
+    A name often comes from the client (getClientOriginalName()), and a client can send
+    '../../app/routes.py' or an absolute path. Backslashes count as separators on every system,
+    so a name made for Windows cannot slip through on Linux either."""
+    root = Path(folder).resolve()
+    cleaned = str(name).replace("\\", "/")
+    target = (root / cleaned).resolve()
+    if Path(cleaned).is_absolute() or ":" in cleaned.split("/")[0] or not target.is_relative_to(root) or target == root:
+        raise ValueError(f"The file name [{name}] would store the file outside [{folder}].")
+    return target
 
 
 def isUploadedFile(value: Any) -> bool:
