@@ -18,6 +18,8 @@ The first stable release. Everything documented keeps working in every 1.x relea
 
 ### Changed
 
+- **Breaking.** `validated()` leaves out keys of a nested array that no rule names.
+  `Validator.includeUnvalidatedArrayKeys()` returns them as before.
 - Tested on Python 3.11 to 3.15.
 
 ## [0.0.5] - 2026-12-22
