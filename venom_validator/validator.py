@@ -50,6 +50,7 @@ class Validator:
     _replacers: dict[str, Callable] = {}
     _messageOverrides: dict[str, Any] = {}
     presenceVerifier: Any = None
+    _keepsUnvalidatedKeys: bool = False
 
     def __init__(this, data: dict[str, Any] | None, rules: dict[str, Any] | None, messages: dict[str, str] | None = None,
                  attributes: dict[str, str] | None = None) -> None:
@@ -74,6 +75,12 @@ class Validator:
     def make(cls, data: dict[str, Any] | None, rules: dict[str, Any] | None, messages: dict[str, str] | None = None,
              attributes: dict[str, str] | None = None) -> "Validator":
         return cls(data, rules, messages, attributes)
+
+    @classmethod
+    def includeUnvalidatedArrayKeys(cls, include: bool = True) -> None:
+        """Let validated() return every key of an array whose own fields have rules, as it did before 1.0.
+        Without it, keys no rule names are left out, so a request cannot slip in a field nobody checked."""
+        Validator._keepsUnvalidatedKeys = include
 
     # Running -----------------------------------------------------------------------------------------
 
@@ -121,11 +128,26 @@ class Validator:
                 continue
             value = this.getValue(attribute)
             if value is MISSING:
+                this._keepEmptyItem(result, attribute)
+                continue
+            if this._fieldsHaveTheirOwnRules(attribute, value):
                 continue
             dataSet(result, attribute, copy.deepcopy(value) if isinstance(value, (list, dict)) else value)
         for excluded in this.excludeAttributes:
             dataForget(result, excluded)
         return result
+
+    def _fieldsHaveTheirOwnRules(this, attribute: str, value: Any) -> bool:
+        """True for an array whose fields are validated one by one: they are added on their own."""
+        if Validator._keepsUnvalidatedKeys or not value or not isinstance(value, (dict, list, tuple)):
+            return False
+        return any(other.startswith(f"{attribute}.") and "*" not in other for other in this.rules)
+
+    def _keepEmptyItem(this, result: dict[str, Any], attribute: str) -> None:
+        """An item that has none of the validated fields stays in its place, as an empty dict."""
+        parent, _dot, _field = attribute.rpartition(".")
+        if parent and isinstance(this.getValue(parent), dict) and dataGet(result, parent) is None and not this._isExcluded(parent):
+            dataSet(result, parent, {})
 
     def safe(this, keys: Iterable[str] | None = None) -> "ValidatedInput | dict[str, Any]":
         validated = ValidatedInput(this.validated())
