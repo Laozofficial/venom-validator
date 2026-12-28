@@ -3,13 +3,24 @@
 Every release of venom-validator is listed here, newest first. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
 [Semantic Versioning](https://semver.org/). Releases live on the branch of their line
-(`0.x` now, `1.x` after 1.0) and each one is tagged, so any version can be installed,
+(`0.x`, `1.x`) and each one is tagged, so any version can be installed,
 read and patched:
 
     pip install "venom-validator==0.0.2"
     git checkout v0.0.1
 
 ## [Unreleased]
+
+## [1.0.0] - 2026-12-28
+
+The first stable release. Everything documented keeps working in every 1.x release; the
+[API stability page](https://venom.twelveai.app/docs/1.x/stability) says exactly what that covers.
+
+### Changed
+
+- **Breaking.** `validated()` leaves out keys of a nested array that no rule names.
+  `Validator.includeUnvalidatedArrayKeys()` returns them as before.
+- Tested on Python 3.11 to 3.15.
 
 ## [0.0.5] - 2026-12-22
 
